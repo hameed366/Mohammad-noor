@@ -1,5 +1,5 @@
 // Offline cache for لعبة محمد نور المولى — bump VERSION when files change.
-const VERSION = 'mno-v1';
+const VERSION = 'mno-v2';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',

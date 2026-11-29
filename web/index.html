@@ -293,7 +293,7 @@ function start(pool,max){
  G={mode,pool,queue:[],max:max||20,score:0,streak:0,maxStreak:0,correct:0,total:0,lives:3,time:60,qtime:10,mistakes:[],n:0,last:'',typed:'',locked:false,over:false,replay:[pool,max]};
  $('#hearts').hidden=mode!=='survival';
  $('#choices').hidden=S.input!=='choice';$('#keypad').hidden=S.input!=='keypad';
- $('#bar').className='bar'+(mode==='practice'?' prog':'');
+ {const b=$('#bar');b.className='bar'+(mode==='practice'?' prog':'');b.style.transition='none';b.style.width=mode==='practice'?'0%':'100%';void b.offsetWidth;b.style.transition=''}
  show('play');drawHud();next();
  clearInterval(tick);if(mode!=='practice')tick=setInterval(step,100);
 }
