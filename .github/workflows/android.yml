@@ -31,23 +31,27 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      # The release key is committed encrypted (android/release.jks.enc).
+      # Only one secret is needed: ANDROID_KEYSTORE_PASSWORD.
       - name: Prepare signing key
         env:
-          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          if [ -n "$KS" ]; then
-            echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+          if [ -n "$PW" ] && [ -f android/release.jks.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+              -in android/release.jks.enc -out "$RUNNER_TEMP/release.jks" -pass env:PW
             echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "Signing with the permanent release key."
           else
-            echo "No signing key secret: building with the debug key."
+            echo "::warning::ANDROID_KEYSTORE_PASSWORD secret not set — building with a temporary debug key."
           fi
 
       - name: Build APK
         working-directory: android
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: mno
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: 1.0.${{ github.run_number }}
         run: gradle assembleRelease --no-daemon

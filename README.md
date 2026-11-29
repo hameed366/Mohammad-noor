@@ -32,16 +32,13 @@
 ## الإعداد لأول مرة
 
 1. **تفعيل تطبيق الويب:** Settings ← Pages ← تحت Source اختر **GitHub Actions**. ثم من تبويب Actions شغّل «Web app (GitHub Pages)» مرة واحدة (Run workflow).
-2. **مفتاح توقيع ثابت لأندرويد (اختياري لكنه مستحسن):** بدونه يُبنى التطبيق بمفتاح مؤقت، فيلزم حذف النسخة القديمة من الجهاز قبل تثبيت التحديث. لإنشاء مفتاح ثابت:
+2. **مفتاح التوقيع الثابت لأندرويد:** المفتاح محفوظ مشفّرًا في `android/release.jks.enc`، ولا يُفك إلا بكلمة المرور.
+   أضف سرًّا واحدًا في Settings ← Secrets and variables ← Actions ← New repository secret:
+   - الاسم: `ANDROID_KEYSTORE_PASSWORD`
+   - القيمة: كلمة مرور المفتاح (لا تكتبها في أي ملف داخل المستودع).
 
-   ```bash
-   keytool -genkeypair -keystore release.jks -alias mno -keyalg RSA -keysize 2048 -validity 10000
-   base64 -w0 release.jks   # انسخ الناتج
-   ```
-
-   ثم أضف في Settings ← Secrets and variables ← Actions هذه الأسرار:
-   `ANDROID_KEYSTORE_BASE64` (ناتج الأمر السابق)، `ANDROID_KEYSTORE_PASSWORD`، `ANDROID_KEY_PASSWORD`، `ANDROID_KEY_ALIAS` (القيمة `mno`).
-   احتفظ بنسخة من `release.jks` وكلمة المرور في مكان آمن.
+   بدون هذا السر يُبنى التطبيق بمفتاح مؤقت، فيلزم حذف النسخة القديمة من الجهاز قبل تثبيت كل تحديث.
+   احتفظ بكلمة المرور ونسخة من ملف المفتاح في مكان آمن.
 
 ## البناء محليًا
 
