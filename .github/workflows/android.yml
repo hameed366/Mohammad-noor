@@ -35,12 +35,21 @@ jobs:
       # Only one secret is needed: ANDROID_KEYSTORE_PASSWORD.
       - name: Prepare signing key
         env:
-          PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          RAW_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
+          # Tolerate spaces, line breaks or invisible marks added when pasting on a phone.
+          PW=$(printf '%s' "$RAW_PW" | python3 -c "import sys,re;print(re.sub(r'[^A-Za-z0-9-]','',sys.stdin.read().replace('‐','-').replace('‑','-').replace('–','-').replace('−','-')).lower(),end='')")
           if [ -n "$PW" ] && [ -f android/release.jks.enc ]; then
-            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
-              -in android/release.jks.enc -out "$RUNNER_TEMP/release.jks" -pass env:PW
+            echo "::add-mask::$PW"
+            export PW
+            if ! openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+                 -in android/release.jks.enc -out "$RUNNER_TEMP/release.jks" -pass env:PW 2>/dev/null; then
+              echo "::error::The ANDROID_KEYSTORE_PASSWORD secret does not match the key. Re-enter it (format xxxx-xxxx-xxxx-xxxx)."
+              exit 1
+            fi
             echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=$PW" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$PW" >> "$GITHUB_ENV"
             echo "Signing with the permanent release key."
           else
             echo "::warning::ANDROID_KEYSTORE_PASSWORD secret not set — building with a temporary debug key."
@@ -49,8 +58,6 @@ jobs:
       - name: Build APK
         working-directory: android
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: mno
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: 1.0.${{ github.run_number }}

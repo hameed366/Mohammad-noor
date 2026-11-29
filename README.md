@@ -4,9 +4,9 @@
 
 ## العب الآن
 
-- **تطبيق الويب:** https://hameed366.github.io/mohammad-noor/
+- **تطبيق الويب:** https://hameed366.github.io/Mohammad-noor/
   افتح الرابط في الجوال، ثم من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية» ليصبح تطبيقًا يعمل بدون إنترنت.
-- **تطبيق أندرويد:** [تحميل mohammad-noor.apk](https://github.com/hameed366/mohammad-noor/releases/latest/download/mohammad-noor.apk)
+- **تطبيق أندرويد:** [تحميل mohammad-noor.apk](https://github.com/hameed366/Mohammad-noor/releases/latest/download/mohammad-noor.apk)
   حمّل الملف على الجهاز وثبّته (قد يطلب الجهاز السماح بالتثبيت من مصادر غير معروفة).
 
 ## ما في اللعبة
